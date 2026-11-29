@@ -269,7 +269,7 @@ table.chart .stp{color:var(--bad);font-weight:700} table.chart .stt{color:var(--
   <nav><a class="btn hide-sm" href="#/">Start</a><a class="btn" href="#/sg" title="Study guide questions">Q&amp;A</a><a class="btn" href="../drill/index.html">Drill</a><a class="btn" href="#/notes">Notes</a><a class="btn ghost" href="../index.html" title="Back to the quiz bank">Quizzes</a><button class="btn" id="theme" type="button" aria-label="Toggle dark mode">◐</button></nav>
 </div></header>
 <main id="app"></main>
-<footer>Built only from the Module 9–17 study guides, video lectures, instructor slides, and assigned textbook chapters. Items the sources don't cover are flagged, not filled in.</footer>
+<footer>Built only from the Module 9–24 study guides, video lectures, and instructor slides. Items the sources don't cover are flagged, not filled in.</footer>
 <script>
 /* ================= MICRO ENGINE (sequences, genetic code) ================= */
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -451,10 +451,9 @@ var NODES = {
   fu_mold: { title: 'Filaments (hyphae) → mold', q: 'What reproductive structure are you looking at?', opts: ['fu_sporang', 'fu_conid', 'fu_mush'] },
   fu_sporang: { title: 'Spores enclosed in a sac on a sporangiophore', notes: 'm10', result: 'SPORANGIOSPORES',
     steps: ['Asexual spores <b>enclosed</b> on a sporangiophore = <b>sporangiospores</b>.', 'Example: <i>Rhizopus</i> (common bread mold).', 'Molds: multicellular, <b>aerobic</b>, reproduce both asexually and sexually by spores. A spore lands on food → mitosis → <b>hyphae</b> (filaments) → <b>mycelium</b> (whole network). Hyphae release enzymes and digest food <b>outside</b> the cell, then absorb it.', 'Non-motile, so spores ride wind or water to new food.'],
-    watch: ['<i>Rhizopus</i> isn\'t named in the lecture or slides — it\'s the textbook\'s (Ch. 5) bread-mold example of sporangiospores.'] },
+    watch: ['<i>Rhizopus stolonifer</i> (bread mold, spores in the black heads) is from the Module 1 lecture.'] },
   fu_conid: { title: 'Spores exposed on the outside of a conidiophore', notes: 'm10', result: 'CONIDIOSPORES',
-    steps: ['Asexual spores <b>exposed</b> on a conidiophore = <b>conidiospores</b> (Ascomycota).', '<i>Aspergillus</i> → "farmer\'s lung" from inhaled spores.', '<i>Penicillium</i> → <i>P. chrysogenum</i> is the source of penicillin (Alexander Fleming noticed bacteria dying near a contaminating <i>Penicillium</i> colony). Most antibiotics were first found in fungi.', '"Conidia" means dust — the spores blow off directly.'],
-    watch: ['That <i>Aspergillus</i> and <i>Penicillium</i> make conidiospores comes from the textbook (Ch. 5, Ascomycota), not the lecture.'] },
+    steps: ['Asexual spores <b>exposed</b> on a conidiophore = <b>conidiospores</b>.', '"Conidia" means dust — the spores blow off directly.'] },
   fu_mush: { title: 'A mushroom', notes: 'm10', result: 'SEXUAL REPRODUCTION',
     steps: ['No male/female in fungi — <b>opposite mating types</b> (+ / −) sense each other\'s pheromones; their hyphae grow toward each other underground and fuse.', 'The fused hyphae grow up toward the surface, forming a mushroom that releases spores.'] },
 
@@ -530,7 +529,7 @@ var NODES = {
 
   /* ---------- MOD 14: BIOTECH ---------- */
   hgt: { title: 'Horizontal vs vertical gene transfer', hint: 'plasmids', notes: 'm14',
-    steps: ['<b>Vertical</b>: passed to the next generation (parents → offspring).', '<b>Horizontal</b>: passed <b>within a generation</b> between neighboring cells — bacteria do this.', '<b>Plasmid</b>: small loop of DNA separate from the chromosome, with accessory genes; bacteria swap plasmid copies.', 'Textbook: horizontal transfer happens by transformation, transduction, and <b>conjugation</b> (through a conjugation pilus).'] },
+    steps: ['<b>Vertical</b>: passed to the next generation (parents → offspring).', '<b>Horizontal</b>: passed <b>within a generation</b> between neighboring cells — bacteria do this.', '<b>Plasmid</b>: small loop of DNA separate from the chromosome, with accessory genes; bacteria swap plasmid copies.'] },
   recomb: { title: 'Make recombinant DNA', hint: 'restriction enzymes, sticky ends, ligase, insulin', notes: 'm14',
     steps: ['<b>Restriction enzymes</b> ("DNA scissors", from bacteria) cut DNA at a specific recognition sequence — EcoRI cuts <b>GAATTC</b>.', 'The zigzag cut leaves <b>sticky ends</b> (single-stranded overhangs). Cut both DNAs with the <b>same</b> enzyme so the ends match.', '<b>Ligase</b> ("DNA glue") seals the pieces together.', '<b>Paul Berg</b> (1970): first recombinant DNA (SV40 + lambda phage); refused to put it into <i>E. coli</i>.', '<b>Cohen & Boyer</b> (1973): first recombinant organism. Boyer + Swanson (Genentech) → <b>Humulin</b>, human insulin made by <i>E. coli</i>.'] },
   pcr: { title: 'PCR: steps, temperatures, ingredients', hint: 'denature 96° · anneal 55° · extend 72°', notes: 'm14',
@@ -577,7 +576,7 @@ var NODES = {
   xt_bud: { title: 'No — a typical enveloped virus (flu, HIV)', notes: 'm16', result: 'BUDDING', steps: ['Viral spike proteins go into the host membrane; the capsid pushes out and wraps itself in that membrane = its <b>envelope</b>.', 'A few buds → cell may survive; thousands → cell destroyed.', 'Flu needs <b>neuraminidase</b> to cut the tethers and lift off.'] },
   xt_exo: { title: 'Yes — SARS-CoV-2', notes: 'm16', result: 'EXOCYTOSIS', steps: ['Assembled inside with an envelope from rough ER/Golgi.', 'Enters lysosomes and <b>de-acidifies</b> them so it isn\'t digested.', 'Released as "waste" by exocytosis — doesn\'t directly harm the cell. Severe COVID = overactive immune response.'] },
   flu: { title: 'Influenza, SARS-CoV-2 & antiviral drugs', hint: 'H1N1, Tamiflu, remdesivir, 1918', notes: 'm16',
-    steps: ['<b>Hemagglutinin (H)</b> — spike for attachment/entry. <b>Neuraminidase (N)</b> — enzyme that releases budding virus. Both are on influenza.', '<b>H1N1</b> = hemagglutinin type 1 + neuraminidase type 1.', '<b>Tamiflu</b> blocks neuraminidase → no successful budding. Useless on SARS-CoV-2 (exits by exocytosis).', '<b>SARS-CoV-2</b>: spike binds <b>ACE2</b> → membrane fusion. <b>Remdesivir</b> disrupts its polymerase; take early.', '<b>1918 flu</b>: ~500 million infected, ~100 million deaths (more than the Plague); killed healthy people; fought with mask mandates. Textbook: H1N1.', 'Host range: narrow — HIV infects only CD4+ helper T cells (spike must fit a specific receptor).'] },
+    steps: ['<b>Hemagglutinin (H)</b> — spike for attachment/entry. <b>Neuraminidase (N)</b> — enzyme that releases budding virus. Both are on influenza.', '<b>H1N1</b> = hemagglutinin type 1 + neuraminidase type 1.', '<b>Tamiflu</b> blocks neuraminidase → no successful budding. Useless on SARS-CoV-2 (exits by exocytosis).', '<b>SARS-CoV-2</b>: spike binds <b>ACE2</b> → membrane fusion. <b>Remdesivir</b> disrupts its polymerase; take early.', '<b>1918 flu</b>: ~500 million infected, ~100 million deaths (more than the Plague); killed healthy people; fought with mask mandates.', 'Host range: narrow — HIV infects only CD4+ helper T cells (spike must fit a specific receptor).'] },
   biosyn: { title: 'Viral biosynthesis by genome type', hint: 'dsDNA, ssDNA, dsRNA, +ssRNA, −ssRNA, retrovirus', q: 'Is the genome DNA or RNA?', opts: ['bs_dna', 'bs_rna'] },
   bs_dna: { title: 'DNA', q: 'Double- or single-stranded?', opts: ['bs_ds', 'bs_ss'] },
   bs_ds: { title: 'dsDNA (e.g., HPV)', notes: 'm17', result: 'dsDNA', steps: ['Genome copied by normal DNA replication.', 'Transcribed to mRNA → translated into proteins.', 'Assemble and release.'] },
@@ -585,14 +584,14 @@ var NODES = {
   bs_rna: { title: 'RNA', q: 'Which kind of RNA genome?', opts: ['bs_pos', 'bs_neg', 'bs_dsr', 'bs_rt'] },
   bs_pos: { title: '+ssRNA ("sense", e.g., coronavirus)', notes: 'm17', result: '+ssRNA', steps: ['Genome can be <b>translated directly</b> — it acts like mRNA.', 'To copy it: make a complementary <b>−ssRNA template</b>, then use it to make many +ssRNA genomes.'] },
   bs_neg: { title: '−ssRNA ("antisense")', notes: 'm17', result: '−ssRNA', steps: ['Can\'t be translated directly. Viral RNA-dependent RNA polymerase makes +ssRNA first.', 'That + strand is translated into proteins and is the template for new −ssRNA genomes.'] },
-  bs_dsr: { title: 'dsRNA (e.g., rotavirus)', notes: 'm17', result: 'dsRNA', steps: ['(Textbook) Viral RNA-dependent RNA polymerase uses the <b>− strand</b> as a template to make +ssRNA.', 'The +ssRNA is translated and serves as the template for new genome strands.'] },
+  bs_dsr: { title: 'dsRNA (e.g., rotavirus)', notes: 'm17', result: 'dsRNA', steps: ['dsRNA biosynthesis isn\'t covered in the lecture or slides — check with your professor if the exam expects it.', 'Rule that still applies (slides): a template is always required.'] },
   bs_rt: { title: 'ssRNA with reverse transcriptase (retrovirus, e.g., HIV)', notes: 'm17', result: 'RETROVIRUS', steps: ['Membrane fusion → uncoating.', '<b>Reverse transcriptase</b> turns the +ssRNA genome into <b>dsDNA</b>.', 'dsDNA integrates into the host chromosome as a <b>provirus</b>.', 'Provirus is transcribed into new RNA genomes + mRNA → proteins (incl. spikes).', 'Released by <b>budding</b> — slowly = persistent infection.'],
     watch: ['Rule from the slides: a template is always required — even viruses follow the Central Dogma.'] },
   culture: { title: 'Grow (culture) a virus in the lab', hint: 'eggs, animals, cell cultures', notes: 'm17', q: 'What does the virus infect?', opts: ['cu_bact', 'cu_euk'] },
   cu_bact: { title: 'Bacteria (bacteriophage)', notes: 'm17', result: 'BACTERIAL CULTURE', steps: ['Easy — grow the bacteria (solid or liquid culture) and add the phage.'] },
   cu_euk: { title: 'Eukaryotic cells', notes: 'm17', result: '3 OPTIONS', steps: ['<b>Live animals</b> (e.g., mice) — costly, messy, ethical concerns.', '<b>Embryonated eggs</b> — cheap; <b>influenza</b> for vaccines grows here (why flu shots ask about egg allergy).', '<b>Cell cultures</b> — for viruses that need one cell type (e.g., <b>HIV</b>); costly, time-consuming.'] },
   onco: { title: 'How viruses cause cancer', hint: 'p53, oncoviruses, HeLa', notes: 'm17',
-    steps: ['<b>Proto-oncogenes</b> turn cell division ON (gas pedal). <b>Tumor-suppressor genes</b> turn it OFF (brakes) — e.g., <b>p53</b>.', '<b>p53</b> ("guardian angel") stops division and manages damaged DNA; mutated in ~60% of human cancers.', 'Oncoviruses make proteins that <b>inactivate p53</b> → uncontrolled division (tumor) → mutations pile up → cancer.', 'Oncoviruses: <b>HPV</b> (cervical; textbook adds vulvar/vaginal), <b>hepatitis B & C</b> (liver), <b>Epstein-Barr</b> (lymphoma), <b>Rous sarcoma virus</b> (chickens).', '<b>Peyton Rous (1911)</b>: cell-free filtrate of chicken sarcoma caused sarcoma → first virus–cancer link. <b>Epstein & Barr</b>: first human link.', '<b>HeLa cells</b>: immortal cervical-cancer cells from <b>Henrietta Lacks</b> (HPV), taken without consent; used for polio, cancer, AIDS research and drugs.'] }
+    steps: ['<b>Proto-oncogenes</b> turn cell division ON (gas pedal). <b>Tumor-suppressor genes</b> turn it OFF (brakes) — e.g., <b>p53</b>.', '<b>p53</b> ("guardian angel") stops division and manages damaged DNA; mutated in ~60% of human cancers.', 'Oncoviruses make proteins that <b>inactivate p53</b> → uncontrolled division (tumor) → mutations pile up → cancer.', 'Oncoviruses: <b>HPV</b> (cervical), <b>hepatitis B & C</b> (liver), <b>Epstein-Barr</b> (lymphoma), <b>Rous sarcoma virus</b> (chickens).', '<b>Peyton Rous (1911)</b>: cell-free filtrate of chicken sarcoma caused sarcoma → first virus–cancer link. <b>Epstein & Barr</b>: first human link.', '<b>HeLa cells</b>: immortal cervical-cancer cells from <b>Henrietta Lacks</b> (HPV), taken without consent; used for polio, cancer, AIDS research and drugs.'] }
 };
 var PARENT = {};
 Object.keys(NODES).forEach(function (id) { (NODES[id].opts || []).forEach(function (c) { PARENT[c] = id; }); });
@@ -625,7 +624,7 @@ Object.assign(NODES, {
 
   dstage: { title: 'Which stage of infectious disease?', hint: 'incubation, prodromal, illness, decline, convalescence', q: 'Are there any signs or symptoms?', opts: ['ds_none', 'ds_some'] },
   ds_none: { title: 'None', q: 'Is the patient recovering from an illness that already happened?', opts: ['ds_conv', 'ds_inc'] },
-  ds_inc: { title: 'No → incubation period', notes: 'm18', result: 'INCUBATION', steps: ['Microbes multiplying slowly; numbers too low for signs/symptoms.', 'Textbook: active carriers can already transmit during incubation.'] },
+  ds_inc: { title: 'No → incubation period', notes: 'm18', result: 'INCUBATION', steps: ['Microbes multiplying slowly; numbers too low for signs/symptoms.'] },
   ds_conv: { title: 'Yes → convalescence', notes: 'm18', result: 'CONVALESCENCE', steps: ['Patient feels normal, but microbe numbers haven\'t reached zero.', '<b>Finish the antibiotic course</b> — the survivors are the most resistant and could start the next infection.'] },
   ds_some: { title: 'Some', q: 'How bad are they, and which way are they heading?', opts: ['ds_pro', 'ds_ill', 'ds_dec'] },
   ds_pro: { title: 'Mild, getting worse → prodromal', notes: 'm18', result: 'PRODROMAL', steps: ['"I feel like I\'m coming down with something" — scratchy throat, achy, tired.'] },
@@ -794,7 +793,7 @@ F(10, 'm10t', 'Bud scar', 'Mark left in the chitin wall where a yeast bud broke 
   .forEach(function (x) { F(10, 'ym', 'Yeast or mold? — ' + x[0], x[1]); });
 [['Candida albicans', 'Yeast infection (vaginitis) and thrush'], ['Saccharomyces cerevisiae', 'Baker\'s / brewer\'s yeast'], ['Aspergillus', 'Farmer\'s lung (inhaled spores)'], ['Penicillium chrysogenum', 'Source of penicillin'], ['Cryptococcus', 'Fungal meningitis'], ['Histoplasma', 'Histoplasmosis']]
   .forEach(function (x) { F(10, 'fuorg', 'What is ' + x[0] + ' known for?', x[1]); });
-[['Aspergillus', 'Conidiospores'], ['Penicillium', 'Conidiospores'], ['Rhizopus (bread mold)', 'Sporangiospores']]
+[['Rhizopus (bread mold)', 'Sporangiospores']]
   .forEach(function (x) { F(10, 'spore', 'Which spores does ' + x[0] + ' make?', x[1], ['Conidiospores', 'Sporangiospores', 'Endospores', 'Cysts'].filter(function (y) { return y !== x[1]; })); });
 F(10, 'x', 'Is mushroom formation sexual or asexual?', 'Sexual — opposite mating types of hyphae fuse', ['Asexual — budding', 'Asexual — conidiospores', 'Asexual — binary fission']);
 F(10, 'x', 'Why are antifungal drugs hard to develop?', 'Fungal and human cells are biochemically very similar', ['Fungi have no cell wall', 'Fungi mutate faster than bacteria', 'Fungi live only inside cells']);
@@ -951,7 +950,6 @@ F(14, 'm14t', 'Thermal cycler', 'Machine that automates PCR temperature changes'
 F(14, 'm14t', 'Cas9', 'Enzyme that cuts DNA where the guide RNA directs');
 F(14, 'm14t', 'Guide RNA', '~20-nucleotide sequence telling Cas9 where to cut');
 F(14, 'm14t', 'Germline editing', 'Editing sperm, eggs, or embryos — inherited changes');
-F(14, 'm14t', 'Conjugation (textbook)', 'Gene transfer through a conjugation pilus');
 F(14, 'x', 'EcoRI recognition sequence', 'GAATTC', ['AUGGCA', 'TATAAT', 'GGATCC']);
 F(14, 'x', '"DNA glue" in genetic engineering', 'DNA ligase', ['Restriction enzyme', 'Helicase', 'Cas9']);
 F(14, 'x', 'Humulin is…', 'Human insulin made by genetically engineered E. coli', ['Pig insulin', 'A CRISPR-edited mushroom', 'A PCR test']);
@@ -1072,7 +1070,7 @@ var NOTES_HTML = `
 <section id="n-m10"><h3>Module 10 — Fungi</h3><ul>
 <li>Fungi: uni- or multicellular, heterotrophic decomposers, non-motile, <b>chitin</b> cell wall; disease = <b>mycosis</b>.</li>
 <li><b>Yeast</b>: unicellular, facultative anaerobe, <b>budding</b> (bud scar) or binary fission. <i>Candida albicans</i> is dimorphic (yeast at body temp). <b>Mold</b>: multicellular, aerobic, spores (asexual + sexual). Hyphae → mycelium. Dimorphic = two forms.</li>
-<li><b>Sporangiospores</b> enclosed (sporangiophore; <i>Rhizopus</i>) vs <b>conidiospores</b> exposed (conidiophore; <i>Aspergillus</i>, <i>Penicillium</i>). Mushrooms = sexual (opposite mating types sense pheromones, hyphae fuse). <i>Rhizopus</i> and the Ascomycota spore facts come from the textbook.</li>
+<li><b>Sporangiospores</b> enclosed (sporangiophore; <i>Rhizopus</i>) vs <b>conidiospores</b> exposed (conidiophore). Mushrooms = sexual (opposite mating types sense pheromones, hyphae fuse).</li>
 <li><i>S. cerevisiae</i>: CO₂ + ethanol. <i>Candida albicans</i>: yeast infection, thrush. <i>Aspergillus</i>: farmer's lung. <i>Penicillium chrysogenum</i>: penicillin (Fleming). Fungal meningitis: <i>Candida</i>, <i>Histoplasma</i>, <i>Cryptococcus</i> & others. <i>Histoplasma</i>: histoplasmosis (bat droppings, caves). Athlete's foot & ringworm: many fungi (ringworm isn't a worm). Nail infections.</li>
 <li>Antifungals are hard (cells too similar). Targets: <b>ergosterol</b> (miconazole/Monistat) and <b>chitin wall</b> (anidulafungin/Eraxis). Humans use cholesterol, no wall.</li>
 </ul></section>
@@ -1154,7 +1152,7 @@ NOTES_HTML = NOTES_HTML.replace('<section id="n-code">', `
 <li><b>HAIs</b>: UTIs most common (catheter biofilms); MRSA, C. diff, <i>Pseudomonas</i>, <i>Klebsiella</i>, <i>Enterococcus</i>. Prevent with hand washing.</li>
 <li>Adherence: fimbriae, capsule/biofilm, M-protein, invasins. Avoid defenses: capsule, M-protein, invasins, <b>coagulase</b> (clot), <b>kinase</b> (dissolve clot), <b>IgA protease</b>.</li>
 <li>Damage: direct lysis, <b>siderophores</b> (iron), <b>collagenase + hyaluronidase</b> (gangrene), toxins.</li>
-<li><b>Exotoxins</b> (secreted proteins, mostly Gram +, often phage genes): Type I superantigen (toxic shock), Type II hemolysin (<i>S. pyogenes</i>), Type III A-B (botulinum). <b>Endotoxin</b> = Gram − LPS → fever, shock. (Textbook numbering of exotoxin types differs — go with the manual.)</li>
+<li><b>Exotoxins</b> (secreted proteins, mostly Gram +, often phage genes): Type I superantigen (toxic shock), Type II hemolysin (<i>S. pyogenes</i>), Type III A-B (botulinum). <b>Endotoxin</b> = Gram − LPS → fever, shock. </li>
 </ul></section>
 <section id="n-m20"><h3>Module 20 — Nonspecific Defenses I</h3><ul>
 <li><b>Immunity</b> vs <b>susceptibility</b>. Innate (1st + 2nd lines, nonspecific) vs adaptive (3rd line, specific, memory).</li>
@@ -1223,7 +1221,7 @@ function crumbsHTML(id) {
 function renderHome() {
   var html = '<section class="hero"><p class="eyebrow">Microbiology · Modules 9–24</p><h1>What is your question asking you to do?</h1><p class="lede">Pick the kind of question. Follow the flowchart from your course materials, then check your own answer.</p></section>';
   html += '<a class="drillcta sgcta" href="#/sg"><span><b>Study guide questions</b><small>Answer the numbered study-guide questions from memory, reveal the answer, grade yourself — misses come back</small></span><span class="chev">→</span></a>';
-  html += '<a class="drillcta" href="../drill/index.html"><span><b>Practice bank</b><small>2,032 scenario and direct questions (Modules 1–24), synced to your Google Sheet, misses tracked</small></span><span class="chev">→</span></a>';
+  html += '<a class="drillcta" href="../drill/index.html"><span><b>Practice bank</b><small>1,940 scenario and direct questions (Modules 1–24), synced to your Google Sheet, misses tracked</small></span><span class="chev">→</span></a>';
   html += '<div class="search"><input id="q" type="search" placeholder="Filter question types (e.g. operon, budding, tapeworm)" aria-label="Filter question types"></div>';
   GROUPS.forEach(function (g) {
     html += '<section class="group tag-' + g.tag + '"><h2>' + esc(g.name) + '</h2><div class="opts">';
@@ -1702,15 +1700,6 @@ var SG = [
 },
 {
 "m": 10,
-"n": 8,
-"q": "What type of spores do Aspergillus and Penicillium produce?",
-"a": [
-"<b>Conidiospores</b> (textbook, Ch. 5: they are Ascomycota, which make conidia)."
-],
-"x": false
-},
-{
-"m": 10,
 "n": 9,
 "q": "How do mushrooms form? Does this involve asexual or sexual reproduction?",
 "a": [
@@ -2025,7 +2014,7 @@ var SG = [
 "n": 9,
 "q": "Who were Alfred Hershey and Martha Chase? (not in recorded lecture)",
 "a": [
-"<b>Sourced from instructor slides + textbook (Ch. 10)</b> — not in the video.",
+"<b>Sourced from instructor slides</b> — not in the video.",
 "(1952) Their experiments <b>confirmed that DNA (not protein) is the genetic material</b>.",
 "Used the <b>T2 bacteriophage</b> infecting <i>E. coli</i>: labeled phage <b>protein with radioactive sulfur (³⁵S)</b> in one batch and <b>DNA with radioactive phosphorus (³²P)</b> in another.",
 "After infection, blending, and centrifuging, the <b>³²P (DNA) was inside the bacterial cells</b>, while the ³⁵S (protein) stayed outside → the phage injects <b>DNA</b>, which directs production of new phages."
@@ -2485,8 +2474,7 @@ var SG = [
 "n": 2,
 "q": "Which living things can transfer genes horizontally?",
 "a": [
-"<b>Bacteria (prokaryotes)</b>; eukaryotes rely on vertical gene transfer (lecture).",
-"Textbook (Ch. 11): HGT is most prevalent in prokaryotes, occurring by <b>transformation, transduction, and conjugation</b>."
+"<b>Bacteria (prokaryotes)</b>; eukaryotes rely on vertical gene transfer (lecture)."
 ],
 "x": false
 },
@@ -2706,8 +2694,7 @@ var SG = [
 "n": 2,
 "q": "Who was the first to purify and crystallize viruses?",
 "a": [
-"<b>Wendell Stanley (1935)</b> — lecture: the <b>first to see viruses with the electron microscope</b> (tobacco mosaic virus, which looked like tiny sticks).",
-"Textbook (Ch. 6): Stanley was the <b>first to crystallize</b> TMV and showed it is made of RNA and protein."
+"<b>Wendell Stanley (1935)</b> — lecture: the <b>first to see viruses with the electron microscope</b> (tobacco mosaic virus, which looked like tiny sticks)."
 ],
 "x": false
 },
@@ -3068,8 +3055,7 @@ var SG = [
 "n": 14,
 "q": "What is H1N1?",
 "a": [
-"An <b>influenza virus subtype</b> named for its spikes: <b>hemagglutinin type 1</b> and <b>neuraminidase type 1</b> (other combos: H1N2, H2N1, etc.).",
-"Textbook: H1N1 strains caused the <b>1918</b> and <b>2009</b> flu pandemics."
+"An <b>influenza virus subtype</b> named for its spikes: <b>hemagglutinin type 1</b> and <b>neuraminidase type 1</b> (other combos: H1N2, H2N1, etc.)."
 ],
 "x": false
 },
@@ -3110,7 +3096,7 @@ var SG = [
 "n": 18,
 "q": "What caused the Flu Pandemic of 1918?",
 "a": [
-"An <b>influenza virus</b> (textbook: an <b>H1N1</b> strain). ~<b>500 million infected, ~100 million deaths</b> — more deaths than the Plague (50 million).",
+"An <b>influenza virus</b>. ~<b>500 million infected, ~100 million deaths</b> — more deaths than the Plague (50 million).",
 "Unusually deadly to <b>healthy individuals</b> with strong immune systems (severe hypersensitive response). No one had seen a virus yet in 1918."
 ],
 "x": false
@@ -3264,7 +3250,7 @@ var SG = [
 "q": "Which virus is associated with cervical cancer? What other cancers can this virus cause?",
 "a": [
 "<b>Human papillomavirus (HPV)</b>; detected early by the <b>Pap smear</b>.",
-"Other: textbook (Ch. 6) lists <b>vulvar and vaginal cancer</b> (plus genital warts/papillomas). Other HPV-linked cancers aren't named in the provided sources — check with your professor if the exam expects more."
+"Other cancers: not named in the lecture or slides — check with your professor if the exam expects more."
 ],
 "x": false
 },
@@ -3283,7 +3269,7 @@ var SG = [
 "n": 16,
 "q": "How have HeLa cells been used for scientific and biomedical research?",
 "a": [
-"The <b>most-studied human cells</b>: shipped to labs worldwide; textbook: the <b>first continuous cell line</b>, establishing <b>tissue culture</b> for cell biology, virology, and medicine.",
+"The <b>most-studied human cells</b>: shipped to labs worldwide.",
 "Used in research on <b>polio, cancer, and AIDS</b>, and in developing many <b>drugs and treatments</b> — generating billions of dollars, while her family received no compensation (ethics issue; book: <i>The Immortal Life of Henrietta Lacks</i>)."
 ],
 "x": false
@@ -3295,9 +3281,8 @@ var SG = [
 "a": [
 "<b>dsDNA</b> (ex: HPV) — <b>Replicated</b> by normal <b>DNA replication</b>; <b>proteins:</b> genome <b>transcribed into mRNA</b>, then translated.",
 "<b>ssDNA</b> — host enzymes <b>synthesize a complementary strand → dsDNA</b>, which serves as a template to <b>make new ssDNA genomes</b> and to <b>transcribe mRNA</b> for proteins.",
-"<b>dsRNA</b> (ex: rotavirus) — viral <b>RNA-dependent RNA polymerase</b> uses the <b>− strand as a template to make +ssRNA</b>, which is <b>translated</b> into proteins; + strands also serve as templates for new genome strands. <i>(Textbook, Ch. 6.)</i>",
 "<b>+ssRNA</b> (ex: coronavirus) — <b>proteins:</b> genome is <b>translated directly</b> (acts as mRNA); <b>replicated</b> by first making a <b>complementary −ssRNA template</b>, which is copied into many new +ssRNA genomes.",
-"<b>−ssRNA</b> (ex: influenza, textbook) — <b>proteins:</b> must first be <b>transcribed into +ssRNA</b> (by viral RNA-dependent RNA polymerase), then translated; <b>replicated</b> by using that + strand as a template to make new −ssRNA genomes.",
+"<b>−ssRNA</b> (slides; ex: influenza) — <b>proteins:</b> must first be <b>transcribed into +ssRNA</b> (by viral RNA-dependent RNA polymerase), then translated; <b>replicated</b> by using that + strand as a template to make new −ssRNA genomes.",
 "<b>ssRNA-RT</b> (retrovirus, ex: HIV) — <b>reverse transcriptase</b> makes <b>dsDNA</b> from the +ssRNA genome → integrates as a <b>provirus</b> → host <b>transcribes</b> the provirus into <b>new +ssRNA genomes</b> and <b>mRNAs</b> (translated into proteins).",
 "Key rule (slides): <b>a template is always required</b> — even viruses are bound by the Central Dogma."
 ],
@@ -3496,18 +3481,6 @@ SG.push.apply(SG, [
 "q": "What are subclinical (asymptomatic) infections?",
 "a": [
 "An infection that <b>does not cause a noticeable illness</b> — infected, but no signs or symptoms. Ex: <b>hepatitis A</b>."
-],
-"x": false
-},
-{
-"m": 18,
-"n": 18,
-"q": "What are carriers [of disease]?",
-"a": [
-"Not covered in the lecture or slides — from <b>textbook Ch. 16</b>:",
-"A <b>carrier</b> can <b>transmit a pathogen without showing symptoms</b>.",
-"<b>Passive carrier</b>: contaminated but <b>not infected</b>; spreads it mechanically (e.g., a health-care worker who doesn't wash hands).",
-"<b>Active carrier</b>: <b>infected</b> and can transmit (during incubation or convalescence). <b>Asymptomatic carriers</b> never show signs — ex: <b>Typhoid Mary</b> (Mary Mallon, <i>Salmonella typhi</i>)."
 ],
 "x": false
 },
@@ -4833,7 +4806,7 @@ function renderSGRun() {
   }
   var s = SG_BY_ID[R.queue[0]], again = R.log[s.id];
   html += '<div class="card dq sgq"><p class="eyebrow">Module ' + s.m + ' · ' + esc(MOD_NAME[s.m]) + ' · Study guide Q' + s.n + (again ? ' · <span class="again">again</span>' : '') + '</p>';
-  html += '<div class="qbig qmed">' + esc(s.q) + '</div>' + (s.x ? '<p class="hint flag">Marked on the study guide as not in the recorded lecture — answer comes from the slides/textbook.</p>' : '');
+  html += '<div class="qbig qmed">' + esc(s.q) + '</div>' + (s.x ? '<p class="hint flag">Marked on the study guide as not in the recorded lecture — answer comes from the slides.</p>' : '');
   if (!R.revealed) {
     html += '<textarea id="sgAns" rows="4" placeholder="Type your answer, or say it out loud — then reveal.">' + esc(R.typed) + '</textarea>';
     html += '<div class="navrow sgbtns"><button type="button" class="btn primary" id="sgReveal">Reveal answer <span class="kbd">(Ctrl+Enter)</span></button><a class="btn ghost small" href="#/notes/m' + s.m + '">Peek at notes</a></div>';

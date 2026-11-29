@@ -465,7 +465,7 @@
   {
    "num": 18,
    "type": "Open recall",
-   "prompt": "How did Hershey and Chase confirm DNA is the genetic material? (slides/textbook)",
+   "prompt": "How did Hershey and Chase confirm DNA is the genetic material? (slides)",
    "options": [],
    "correct": null,
    "explanation": "They labeled T2 phage protein with ³⁵S and phage DNA with ³²P, let each infect E. coli, then blended and centrifuged. Only the ³²P (DNA) ended up inside the bacteria, so the phage's DNA — not its protein — directs new phage production."
