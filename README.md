@@ -21,7 +21,7 @@ A static, self-grading quiz site built from the Module 1–24 course materials: 
 
 ```
 navigator/index.html  Micro Navigator — flowcharts, check-my-work tools, and study-guide Q&A for Modules 9–24
-drill/index.html      Micro Practice Bank — 1,940 questions (790 scenarios + 1,150 direct), focused on the study guides, Modules 1–24, "why not" explanations for every wrong choice, Google Sheet sync
+drill/index.html      Micro Practice Bank — 1,133 questions (536 scenarios + 597 direct) — about one scenario and one direct question per study-guide question, key term, and spotlight, Modules 1–24, "why not" explanations for every wrong choice, Google Sheet sync
 drill/Code.gs         Apps Script for the practice bank's Google Sheet (setup steps in drill/SHEET_SETUP.md)
 index.html          homepage — links to every quiz
 quiz/index.html      generic quiz runner (reads ?q=<slug> from the URL)
