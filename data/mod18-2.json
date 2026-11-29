@@ -401,14 +401,6 @@
   {
    "num": 14,
    "type": "Open recall",
-   "prompt": "Explain the difference between a passive carrier and an asymptomatic (active) carrier, with an example of each.",
-   "options": [],
-   "correct": null,
-   "explanation": "Textbook Ch. 16: a passive carrier is contaminated but not infected and spreads the pathogen mechanically (a health-care worker who doesn't wash hands). An asymptomatic carrier is infected and transmits the pathogen without showing signs or symptoms — e.g., Typhoid Mary (Salmonella typhi)."
-  },
-  {
-   "num": 15,
-   "type": "Open recall",
    "prompt": "Describe how a newborn acquires L. acidophilus, S. epidermidis, and E. coli, and one consequence of not yet having E. coli.",
    "options": [],
    "correct": null,

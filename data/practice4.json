@@ -272,10 +272,10 @@
   {
    "num": 11,
    "type": "Open recall",
-   "prompt": "Compare sporangiospores and conidiospores, and name the spore type Aspergillus and Penicillium produce.",
+   "prompt": "Compare sporangiospores and conidiospores.",
    "options": [],
    "correct": null,
-   "explanation": "Both are asexual spores, genetically identical to the mold that makes them. Sporangiospores are enclosed in a container (sporangium) on top of a stalk (sporangiophore), like a gumball machine, and are released when the container breaks. Conidiospores are exposed on the outside of the stalk (conidiophore) and released directly, like dust ('conidia' = dust). Aspergillus and Penicillium produce conidiospores."
+   "explanation": "Both are asexual spores, genetically identical to the mold that makes them. Sporangiospores are enclosed in a container (sporangium) on top of a stalk (sporangiophore), like a gumball machine, and are released when the container breaks. Conidiospores are exposed on the outside of the stalk (conidiophore) and released directly, like dust ('conidia' = dust)."
   },
   {
    "num": 12,

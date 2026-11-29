@@ -295,36 +295,6 @@
   },
   {
    "num": 14,
-   "type": "Multiple choice",
-   "prompt": "Which of the following is an example of a mold that produces conidiospores?",
-   "options": [
-    {
-     "letter": "A",
-     "text": "Candida albicans"
-    },
-    {
-     "letter": "B",
-     "text": "Saccharomyces cerevisiae"
-    },
-    {
-     "letter": "C",
-     "text": "Aspergillus"
-    },
-    {
-     "letter": "D",
-     "text": "None of the above; all yeasts produce conidiospores"
-    }
-   ],
-   "correct": "C",
-   "explanation": "Aspergillus.",
-   "why": {
-    "A": "Candida is a yeast.",
-    "B": "Saccharomyces is a yeast.",
-    "D": "Yeasts bud; conidiospores come from molds."
-   }
-  },
-  {
-   "num": 15,
    "type": "Multi-statement",
    "prompt": "Which statement about chitin is FALSE?",
    "options": [

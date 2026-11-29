@@ -311,36 +311,6 @@
   {
    "num": 11,
    "type": "Multiple choice",
-   "prompt": "A disease has a long incubation period with no symptoms, yet the patient can spread it. Which concept explains this?",
-   "options": [
-    {
-     "letter": "A",
-     "text": "The disease must be latent"
-    },
-    {
-     "letter": "B",
-     "text": "The disease is non-communicable"
-    },
-    {
-     "letter": "C",
-     "text": "The patient is a passive carrier who is not infected"
-    },
-    {
-     "letter": "D",
-     "text": "The patient is an active carrier during incubation"
-    }
-   ],
-   "correct": "D",
-   "explanation": "Textbook: active carriers can transmit during incubation, before signs and symptoms appear.",
-   "why": {
-    "A": "Latent means dormant, not incubation.",
-    "B": "It spreads, so it's communicable.",
-    "C": "Passive carriers aren't infected."
-   }
-  },
-  {
-   "num": 12,
-   "type": "Multiple choice",
    "prompt": "Sepsis differs from bacteremia because sepsis is:",
    "options": [
     {
@@ -369,7 +339,7 @@
    }
   },
   {
-   "num": 13,
+   "num": 12,
    "type": "Multiple choice",
    "prompt": "A baby born by C-section initially lacks large numbers of which normal flora, according to the lecture's acquisition routes?",
    "options": [
@@ -399,7 +369,7 @@
    }
   },
   {
-   "num": 14,
+   "num": 13,
    "type": "Open recall",
    "prompt": "Using the three types of symbiosis, explain how E. coli can be mutualistic in one person's colon and cause disease in another person's bladder.",
    "options": [],
@@ -407,7 +377,7 @@
    "explanation": "In the colon E. coli is mutualistic (+/+): it gets a moist, food-rich home and makes vitamin K and bacteriocins. In the urinary tract it is an opportunistic pathogen acting parasitically (+/−), causing a UTI. Location changes the relationship."
   },
   {
-   "num": 15,
+   "num": 14,
    "type": "Open recall",
    "prompt": "Explain herd immunity and why falling vaccination rates have led to more measles cases.",
    "options": [],
