@@ -90,6 +90,7 @@ button:focus-visible,.opt:focus-visible{outline:3px solid var(--accent);outline-
 .opt:disabled{cursor:default}
 .fb{margin-top:16px;border-radius:8px;padding:14px 16px;border-left:4px solid var(--good);background:var(--good-soft)}
 .fb.bad{border-left-color:var(--bad);background:var(--bad-soft)}
+.guessRow{margin:0 0 10px}.guessRow .btn[aria-pressed="true"]{background:var(--warn-soft);border-color:var(--warn);color:var(--warn);font-weight:600}.fb.guess .verdict{color:var(--warn)}.gradeRow .guessed{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
 .fb .verdict{font:700 1.15rem/1 var(--display);letter-spacing:.01em;color:var(--good);margin-bottom:6px}
 .fb.bad .verdict{color:var(--bad)}
 .fb p{margin:6px 0 0}
@@ -222,14 +223,15 @@ summary{cursor:pointer;font-weight:600}
         <button class="btn" id="revealBtn">Reveal answer</button>
       </div>
       <p class="typed" id="typedEcho" hidden></p>
+      <div class="guessRow" id="guessRow"><button type="button" class="btn quiet" id="guessBtn" aria-pressed="false">Educated guess <span class="note">(U)</span></button></div>
       <div class="opts" id="opts"></div>
-      <div class="gradeRow" id="gradeRow" hidden><span>Did you get it?</span><button class="btn got" id="gotBtn">Got it <span class="note">(G)</span></button><button class="btn miss" id="missBtn">Missed it <span class="note">(M)</span></button></div>
+      <div class="gradeRow" id="gradeRow" hidden><span>Did you get it?</span><button class="btn got" id="gotBtn">Got it <span class="note">(G)</span></button><button class="btn guessed" id="guessedBtn">Guessed it <span class="note">(U)</span></button><button class="btn miss" id="missBtn">Missed it <span class="note">(M)</span></button></div>
       <div id="fb" hidden></div>
       <div class="actions">
         <button class="btn quiet" id="endBtn">End session</button>
         <div class="row"><button class="btn" id="checkBtn" hidden>Check answer</button><button class="btn" id="nextBtn" hidden>Next</button></div>
       </div>
-      <p class="hint" id="hintKeys">Keys: 1–4 or A–D to choose, Enter to continue.</p>
+      <p class="hint" id="hintKeys">Keys: U = mark as educated guess (counts as missed), 1–4 or A–D to choose, Enter to continue.</p>
     </article>
   </section>
 
@@ -442,20 +444,24 @@ function renderQ() {
   $('qtopic').textContent = q.topic; $('qtopic').className = 'chip bank-' + q.bank; $('qnum').textContent = qlabel(q) + (q.multi ? ' · select all that apply' : '');
   $('qtext').textContent = q.q;
   picked = done ? done.picked.slice() : [];
+  setGuess(false); $('guessRow').hidden = !!done;
   $('opts').innerHTML = q.options.map((o, i) => `<button type="button" class="opt" data-i="${i}"><span class="k">${L[i]}</span><span>${esc(o)}</span></button>`).join('');
   $('fb').hidden = true; $('nextBtn').hidden = true; $('checkBtn').hidden = !q.multi; $('checkBtn').disabled = true;
-  if (done) reveal(q, done.picked);
+  if (done) reveal(q, done.picked, done.guess);
   recallView(q, done);
 }
+let guessing = false;
+function setGuess(v) { guessing = v; const b = $('guessBtn'); b.setAttribute('aria-pressed', String(v)); b.firstChild.textContent = v ? 'Marked as guess — counts as missed ' : 'Educated guess '; }
+$('guessBtn').onclick = () => setGuess(!guessing);
 function recallOn() { return store.prefs.style === 'recall'; }
 function recallView(q, done) {
   const s = store.session; s.rv = s.rv || {};
   const typed = s.rv[q.id], pending = recallOn() && !done && typed === undefined, grading = recallOn() && !done && typed !== undefined;
   $('recallBox').hidden = !pending; $('opts').hidden = pending;
-  $('gradeRow').hidden = !grading;
+  $('gradeRow').hidden = !grading; if (recallOn()) $('guessRow').hidden = true;
   const t = done ? done.typed : typed;
   $('typedEcho').hidden = !t; if (t) $('typedEcho').innerHTML = '<strong>Your answer:</strong> ' + esc(t);
-  $('hintKeys').textContent = recallOn() ? 'Keys: Enter to reveal, G = got it, M = missed it, Enter to continue.' : HINT0;
+  $('hintKeys').textContent = recallOn() ? 'Keys: Enter to reveal, G = got it, U = guessed it, M = missed it, Enter to continue.' : HINT0;
   if (pending) { $('recallText').value = ''; setTimeout(() => $('recallText').focus({ preventScroll: true }), 0); }
   if (grading) showRecallAnswer(q);
 }
@@ -473,9 +479,10 @@ function doReveal() {
   s.rv = s.rv || {}; s.rv[q.id] = $('recallText').value.trim(); save();  // checkpoint: a reveal survives a reload
   recallView(q, null);
 }
-function selfGrade(ok) {
+function selfGrade(ok, guess) {
   const q = cur(), s = store.session; if (!recallOn() || s.results[q.id] || !s.rv || s.rv[q.id] === undefined) return;
-  picked = ok ? q.answer.slice() : [];
+  picked = (ok || guess) ? q.answer.slice() : [];
+  setGuess(!!guess);
   $('gradeRow').hidden = true;
   [...$('opts').children].forEach(b => b.classList.remove('right'));
   grade();
@@ -484,6 +491,7 @@ function selfGrade(ok) {
 $('revealBtn').onclick = doReveal;
 $('gotBtn').onclick = () => selfGrade(true);
 $('missBtn').onclick = () => selfGrade(false);
+$('guessedBtn').onclick = () => selfGrade(false, true);
 document.addEventListener('keydown', e => {   // capture: runs before the normal choice keys
   if ($('quiz').hidden || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.target === $('recallText')) { e.stopPropagation(); if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); doReveal(); } return; }
@@ -491,7 +499,7 @@ document.addEventListener('keydown', e => {   // capture: runs before the normal
   const q = cur(), s = store.session; if (s.results[q.id]) return;
   const k = e.key.toLowerCase();
   if (!$('recallBox').hidden) { if (e.key === 'Enter') { e.preventDefault(); doReveal(); } e.stopPropagation(); return; }
-  if (!$('gradeRow').hidden) { e.stopPropagation(); if (k === 'g') selfGrade(true); else if (k === 'm') selfGrade(false); }
+  if (!$('gradeRow').hidden) { e.stopPropagation(); if (k === 'g') selfGrade(true); else if (k === 'u') selfGrade(false, true); else if (k === 'm') selfGrade(false); }
 }, true);
 $('opts').onclick = e => { const b = e.target.closest('.opt'); if (b && !b.disabled) choose(+b.dataset.i); };
 function choose(i) {
@@ -505,26 +513,28 @@ function choose(i) {
 $('checkBtn').onclick = grade;
 function grade() {
   const q = cur(), s = store.session;
-  const ok = picked.length === q.answer.length && q.answer.every(a => picked.includes(a));
-  s.results[q.id] = { picked: picked.slice(), ok }; if (ok) s.right++;
+  const right = picked.length === q.answer.length && q.answer.every(a => picked.includes(a));
+  const guess = guessing && right, ok = right && !guess;   // a correct educated guess is recorded as a miss
+  s.results[q.id] = { picked: picked.slice(), ok, guess }; if (ok) s.right++;
   const st = store.stats[q.id] || { seen: 0, right: 0 };
   st.seen++; if (ok) st.right++; st.last = ok; st.lastAt = Date.now(); store.stats[q.id] = st;
-  store.history.push({ id: q.id, picked: picked.slice(), ok, ts: Date.now() }); save();  // every answer, kept even after you later get it right
-  queueAttempt(q, picked.slice(), ok);
+  store.history.push({ id: q.id, picked: picked.slice(), ok, guess, ts: Date.now() }); save();  // every answer, kept even after you later get it right
+  queueAttempt(q, picked.slice(), ok, guess);
   save();  // checkpoint after every answer
-  reveal(q, picked);
+  reveal(q, picked, guess);
+  $('guessRow').hidden = true;
   const answered = Object.keys(s.results).length;
   $('qscore').textContent = `${s.right}/${answered} right`;
   $('pfill').style.width = (100 * answered / s.order.length) + '%';
 }
-function reveal(q, pk) {
-  const ok = pk.length === q.answer.length && q.answer.every(a => pk.includes(a));
+function reveal(q, pk, guess) {
+  const ok = pk.length === q.answer.length && q.answer.every(a => pk.includes(a)) && !guess;
   [...$('opts').children].forEach((b, k) => {
     b.disabled = true; b.classList.remove('sel');
     if (q.answer.includes(k)) b.classList.add('right'); else if (pk.includes(k)) b.classList.add('wrong');
   });
   const ans = q.answer.map(i => `${L[i]}) ${esc(q.options[i])}`).join('<br>');
-  let h = `<div class="verdict">${ok ? 'Correct' : 'Incorrect'}</div><div><strong>Correct answer${q.answer.length > 1 ? 's' : ''}:</strong><br>${ans}</div><p>${esc(q.explanation)}</p>`;
+  let h = `<div class="verdict">${guess ? 'Correct, but marked as a guess' : ok ? 'Correct' : 'Incorrect'}</div>${guess ? '<p class="note" style="margin:0 0 8px">Counted as missed, so it stays on your Missed list until you get it right without guessing.</p>' : ''}<div><strong>Correct answer${q.answer.length > 1 ? 's' : ''}:</strong><br>${ans}</div><p>${esc(q.explanation)}</p>`;
   if (q.why) {
     const wrongPicks = pk.filter(i => !q.answer.includes(i) && q.why[i]);
     for (const i of wrongPicks) h += `<p class="whynot"><strong>Why not ${L[i]}) ${esc(q.options[i])}:</strong> ${esc(q.why[i])}</p>`;
@@ -533,7 +543,7 @@ function reveal(q, pk) {
   }
   if (q.gap) h += `<div class="caution">The original practice test is missing one or more numbers here (${esc(q.gap)}). They are left as they appeared.</div>`;
   if (q.note) h += `<div class="caution">${esc(q.note)}</div>`;
-  const fb = $('fb'); fb.className = 'fb' + (ok ? '' : ' bad'); fb.innerHTML = h; fb.hidden = false;
+  const fb = $('fb'); fb.className = 'fb' + (guess ? ' guess' : ok ? '' : ' bad'); fb.innerHTML = h; fb.hidden = false;
   $('checkBtn').hidden = true; $('nextBtn').hidden = false;
   $('nextBtn').textContent = store.session.i + 1 >= store.session.order.length ? 'See results' : 'Next';
   $('nextBtn').focus({ preventScroll: true });
@@ -543,7 +553,8 @@ $('endBtn').onclick = () => { save(); show('setup'); };
 document.addEventListener('keydown', e => {
   if ($('quiz').hidden || e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key.toLowerCase(), idx = '1234'.indexOf(k) >= 0 ? '1234'.indexOf(k) : 'abcd'.indexOf(k);
-  if (idx >= 0 && k.length === 1) { e.preventDefault(); choose(idx); }
+  if (k === 'u' && !store.session.results[cur().id] && !recallOn()) { e.preventDefault(); setGuess(!guessing); }
+  else if (idx >= 0 && k.length === 1) { e.preventDefault(); choose(idx); }
   else if (e.key === 'Enter') {
     if (!$('nextBtn').hidden) { e.preventDefault(); $('nextBtn').click(); }
     else if (!$('checkBtn').hidden && !$('checkBtn').disabled) { e.preventDefault(); grade(); }
@@ -556,14 +567,15 @@ function renderResults() {
   const s = store.session, ns = s.order, res = s.results;
   const n = Object.keys(res).length, r = s.right;
   $('rscore').textContent = n ? Math.round(100 * r / n) + '%' : '–';
-  $('rdetail').textContent = `${r} of ${n} right`;
+  const g = ns.filter(x => res[x] && res[x].guess).length;
+  $('rdetail').textContent = `${r} of ${n} right` + (g ? ` · ${g} correct guess${g > 1 ? 'es' : ''} counted as missed` : '');
   const rows = TOPICS.map(t => { const q = ns.filter(x => BYN[x].topic === t && res[x]); return [t, q.length, q.filter(x => res[x].ok).length]; }).filter(x => x[1]);
   $('rtable').innerHTML = '<tr><th>Topic</th><th style="text-align:right">Right</th><th style="text-align:right">Score</th></tr>' +
     rows.map(([t, a, b]) => `<tr><td>${esc(t)}</td><td class="num">${b}/${a}</td><td class="num">${Math.round(100 * b / a)}%</td></tr>`).join('');
   lastMisses = ns.filter(x => res[x] && !res[x].ok);
   $('rmissWrap').hidden = !lastMisses.length; $('retryBtn').hidden = !lastMisses.length;
   $('rmiss').innerHTML = lastMisses.map(x => { const q = BYN[x];
-    return `<details><summary>${qlabel(q)}. ${esc(q.q)}</summary><p><strong>Your answer:</strong> ${res[x].picked.map(i => L[i] + ') ' + esc(q.options[i])).join('; ')}<br><strong>Correct:</strong> ${q.answer.map(i => L[i] + ') ' + esc(q.options[i])).join('; ')}</p><p class="note">${esc(q.explanation)}</p></details>`; }).join('');
+    return `<details><summary>${qlabel(q)}. ${esc(q.q)}</summary><p>${res[x].guess ? '<strong>Marked as an educated guess</strong> (you picked the right answer).<br>' : ''}<strong>Your answer:</strong> ${res[x].picked.map(i => L[i] + ') ' + esc(q.options[i])).join('; ')}<br><strong>Correct:</strong> ${q.answer.map(i => L[i] + ') ' + esc(q.options[i])).join('; ')}</p><p class="note">${esc(q.explanation)}</p></details>`; }).join('');
 }
 $('retryBtn').onclick = () => begin(shuffle(lastMisses.slice()));
 $('homeBtn').onclick = () => { store.session = null; save(); show('setup'); };
@@ -574,9 +586,9 @@ $('homeBtn').onclick = () => { store.session = null; save(); show('setup'); };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 if (!store.sync.device) { store.sync.device = 'dev-' + uid(); save(); }
 const connected = () => !!(store.sync.url && store.sync.key);
-function queueAttempt(q, picked, ok) {
+function queueAttempt(q, picked, ok, guess) {
   if (!connected()) return;
-  store.pending.push({ uid: uid(), id: q.id, exam: BANKNAME[q.bank], n: q.n, topic: q.topic, group: q.group, q: q.q, picked, ok, ts: Date.now(), device: store.sync.device });
+  store.pending.push({ uid: uid(), id: q.id, exam: BANKNAME[q.bank], n: q.n, topic: q.topic, group: q.group, q: q.q, picked, ok, guess: !!guess, ts: Date.now(), device: store.sync.device });
   save(); flushSoon();
 }
 function rebuildStats() {
