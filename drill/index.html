@@ -431,14 +431,18 @@ function show(view) {
   if (view === 'results') renderResults();
   window.scrollTo(0, 0);
 }
+function sessionStats() {   // question position, % complete so far, and % correct so far
+  const s = store.session, n = s.order.length, answered = Object.keys(s.results).length;
+  $('qcount').textContent = `Question ${Math.min(s.i + 1, n)} of ${n} · ${(c => c < 10 ? c.toFixed(1) : Math.round(c))(100 * answered / n)}% complete`;
+  $('qscore').textContent = `${s.right}/${answered} right · ${answered ? Math.round(100 * s.right / answered) + '%' : '–'} correct`;
+}
 function cur() { const s = store.session; return BYN[s.order[s.i]]; }
 function renderQ() {
   const s = store.session;
   if (s.i >= s.order.length) return show('results');
   const q = cur(), done = s.results[q.id];
-  $('qcount').textContent = `Question ${s.i + 1} of ${s.order.length}`;
   const answered = Object.keys(s.results).length;
-  $('qscore').textContent = `${s.right}/${answered} right`;
+  sessionStats();
   const pct = 100 * answered / s.order.length;
   $('pfill').style.width = pct + '%'; $('pbar').setAttribute('aria-valuenow', Math.round(pct));
   $('qtopic').textContent = q.topic; $('qtopic').className = 'chip bank-' + q.bank; $('qnum').textContent = qlabel(q) + (q.multi ? ' · select all that apply' : '');
@@ -524,7 +528,7 @@ function grade() {
   reveal(q, picked, guess);
   $('guessRow').hidden = true;
   const answered = Object.keys(s.results).length;
-  $('qscore').textContent = `${s.right}/${answered} right`;
+  sessionStats();
   $('pfill').style.width = (100 * answered / s.order.length) + '%';
 }
 function reveal(q, pk, guess) {
