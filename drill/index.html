@@ -146,6 +146,12 @@ summary{cursor:pointer;font-weight:600}
 <main class="wrap">
   <!-- SETUP -->
   <section id="setup" class="stack">
+    <div id="syncResumeBox" class="panel" hidden>
+      <div class="row" style="justify-content:space-between">
+        <div><div class="label" id="syncResumeLabel">Continue on this device</div><div id="syncResumeText" class="mono" style="margin-top:6px"></div><p class="note" id="syncResumeWarn" style="margin:6px 0 0" hidden></p></div>
+        <div class="row"><button class="btn" id="syncResumeBtn">Resume here</button><button class="btn quiet" id="syncDismissBtn">Dismiss</button></div>
+      </div>
+    </div>
     <div id="resumeBox" class="panel" hidden>
       <div class="row" style="justify-content:space-between">
         <div><div class="label">Session in progress</div><div id="resumeText" class="mono" style="margin-top:6px"></div></div>
@@ -284,7 +290,25 @@ if (false) {
   const r = {}; for (const [k, v] of Object.entries(s.results)) r[/^\d+$/.test(k) ? '1-' + k : k] = v; s.results = r;
 }
 if (store.session && store.session.order.some(x => !BYN[x])) store.session = null;
-function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+/* ---------- session sync: the in-progress session follows you between devices through the Sheet ----------
+   Every change to the session (start, answer, reveal, next, end) stamps it with a time; the newest copy wins.
+   A device that finds a newer session from another device offers to continue it (banner on the setup screen). */
+const newSid = () => 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const devName = () => /iPhone|iPod|Android.*Mobile/.test(navigator.userAgent) ? 'phone' : /iPad|Tablet|Android/.test(navigator.userAgent) ? 'tablet' : 'computer';
+const sessSig = () => { const s = store.session; return s ? [s.sid || '', s.i, Object.keys(s.results).length, Object.keys(s.rv || {}).length].join('|') : ''; };
+let _sig = '';
+function stampSession() {
+  if (store.session && !store.session.sid) store.session.sid = newSid();
+  const sig = sessSig();
+  if (sig === _sig) return; _sig = sig;
+  const s = store.session;
+  if (s) { s.at = Date.now(); store.sessPush = { sid: s.sid, at: s.at, cleared: false }; store.lastSid = s.sid; }
+  else if (store.lastSid) { store.sessPush = { sid: store.lastSid, at: Date.now(), cleared: true }; store.lastSid = null; }
+  if (store.sessPush && typeof flushSoon === 'function' && connected()) flushSoon();
+}
+if (store.session && !store.session.sid) store.session.sid = newSid();
+_sig = sessSig(); if (store.session) store.lastSid = store.session.sid;   // where we are at load; only later changes count
+function save() { stampSession(); try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
 
 /* ---------- setup ---------- */
 const MODES = [['all','All questions'],['missed','Missed last time'],['new','Not answered yet']];
@@ -394,6 +418,7 @@ function renderSetup() {
   const s = store.session;
   $('resumeBox').hidden = !(s && s.i < s.order.length);
   if (s) $('resumeText').textContent = `Question ${Math.min(s.i + 1, s.order.length)} of ${s.order.length} · ${s.right} right so far`;
+  renderOffer();
 }
 $('topics').onclick = e => {
   const b = e.target.closest('.topic'); if (!b) return;
@@ -633,12 +658,20 @@ async function flush() {
   if (!connected() || busy) return;
   busy = true;
   try {
-    if (!store.remote) { const d = await call('GET'); store.remote = d.stats; mergeGoal(d.goal); }
-    while (store.pending.length || store.goal.dirty) {
+    if (!store.remote) { const d = await call('GET'); store.remote = d.stats; mergeGoal(d.goal); offerSession(d.session); }
+    while (store.pending.length || store.goal.dirty || store.sessPush) {
       const batch = store.pending.slice(0, 200), sendGoal = store.goal.dirty, sentAt = store.goal.at;
-      const d = await call('POST', sendGoal ? { key: store.sync.key, attempts: batch, goal: goalForSheet() } : { key: store.sync.key, attempts: batch });
+      const sess = sessionForSheet(), sessAt = store.sessPush && store.sessPush.at;
+      if (!sess && !batch.length && !sendGoal) { store.sessPush = null; break; }
+      const body = { key: store.sync.key, attempts: batch };
+      if (sendGoal) body.goal = goalForSheet();
+      if (sess) body.session = sess;
+      const d = await call('POST', body);
       if (sendGoal && store.goal.at === sentAt) store.goal.dirty = false;
+      if (sess && store.sessPush && store.sessPush.at === sessAt) store.sessPush = null;
+      sessionSupport(d);
       mergeGoal(d.goal);
+      offerSession(d.session);
       const sent = new Set(batch.map(a => a.uid));
       store.pending = store.pending.filter(a => !sent.has(a.uid));
       store.remote = d.stats; save();
@@ -652,7 +685,7 @@ async function flush() {
 }
 async function pull() {
   if (!connected()) return syncLabel();
-  try { const d = await call('GET'); store.remote = d.stats; mergeGoal(d.goal); rebuildStats(); save(); if (!$('setup').hidden) renderGoal(); } catch (e) { return syncError(e); }
+  try { const d = await call('GET'); store.remote = d.stats; mergeGoal(d.goal); rebuildStats(); offerSession(d.session); save(); if (!$('setup').hidden) renderGoal(); } catch (e) { return syncError(e); }
   flush();
 }
 $('syncBtn').onclick = () => {
@@ -678,6 +711,52 @@ $('syncNow').onclick = () => { $('syncMsg').textContent = 'Syncing…'; store.re
 $('syncOff').onclick = () => { store.sync.url = ''; store.sync.key = ''; save(); syncLabel(); $('syncMsg').textContent = 'Disconnected. Progress stays on this device.'; };
 window.addEventListener('online', flush);
 setInterval(() => { if (store.pending.length) flush(); }, 60000);
+
+/* session sync, continued */
+const sessionForSheet = () => {
+  const p = store.sessPush, s = store.session; if (!p) return null;
+  if (p.cleared) return { sid: p.sid, at: p.at, cleared: true, device: store.sync.device, dname: devName() };
+  if (!s || s.sid !== p.sid) return null;
+  return { sid: s.sid, at: s.at || p.at, cleared: false, device: store.sync.device, dname: devName(),
+           data: { order: s.order, i: s.i, right: s.right, results: s.results, rv: s.rv || {} } };
+};
+function sessionSupport(d) {   // an old Code.gs ignores sessions and never returns the field
+  if (d && !('session' in d)) $('syncMsg').textContent = 'Your Google Sheet script is an older version, so sessions are not syncing yet. Paste the newest Code.gs and deploy a new version (see SHEET_SETUP.md).';
+}
+let offer = null;
+function offerSession(r) {
+  offer = null;
+  const s = store.session;
+  if (r && r.sid) {
+    if (r.cleared) {   // the same session was finished or discarded on another device
+      if (s && s.sid === r.sid && r.at > (s.at || 0) && !$('setup').hidden) { store.session = null; store.lastSid = null; _sig = sessSig(); save(); renderSetup(); }
+    } else {
+      const d = r.data;
+      const ok = d && Array.isArray(d.order) && d.order.length && d.i < d.order.length && d.order.every(x => BYN[x]);
+      const mine = (s ? (s.at || 0) : 0), seenAt = store.sessDismissed || 0;
+      if (ok && r.at > mine && r.at > seenAt) offer = r;
+    }
+  }
+  renderOffer();
+}
+function renderOffer() {
+  const box = $('syncResumeBox'); if (!box) return;
+  box.hidden = !offer; if (!offer) return;
+  const d = offer.data, n = d.order.length, done = Object.keys(d.results || {}).length;
+  const pc = x => Math.round(100 * x);
+  $('syncResumeLabel').textContent = `Continue your session from your ${offer.dname || 'other device'}`;
+  $('syncResumeText').textContent = `Question ${d.i + 1} of ${n} · ${pc(done / n)}% complete · ${done ? pc(d.right / done) + '% correct' : 'no answers yet'}`;
+  const s = store.session, w = $('syncResumeWarn');
+  w.hidden = !s; if (s) w.textContent = `Resuming replaces the session on this device (Question ${Math.min(s.i + 1, s.order.length)} of ${s.order.length}).`;
+}
+$('syncResumeBtn').onclick = () => {
+  if (!offer) return;
+  const d = offer.data;
+  store.session = { order: d.order, i: d.i, right: d.right, results: d.results || {}, rv: d.rv || {}, sid: offer.sid, at: offer.at };
+  store.lastSid = offer.sid; _sig = sessSig(); offer = null; save(); show('quiz');
+};
+$('syncDismissBtn').onclick = () => { if (offer) { store.sessDismissed = offer.at; offer = null; save(); renderOffer(); } };
+document.addEventListener('visibilitychange', () => { if (!document.hidden && connected() && !busy) pull(); });
 
 /* ---------- missed list: every problem you've gotten wrong, repeats across exams counted together ---------- */
 function missedGroups() {

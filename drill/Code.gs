@@ -10,6 +10,8 @@
  * every sync with one row per question (times seen, times right, last result).
  * The "Goal" tab shows your deadline goal (finish-by date and which modules/banks it covers);
  * every device reads it from here, and the newest change from any device wins.
+ * The "Session" tab holds your in-progress practice session so you can start on your phone and
+ * continue on your computer (newest copy wins). It is a working tab; no need to edit it.
  */
 const SECRET = 'change-this-phrase';
 
@@ -21,7 +23,7 @@ const LETTERS = 'ABCD';
 function doGet(e) {
   const key = e && e.parameter ? e.parameter.key : '';
   if (key !== SECRET) return out_({ ok: false, error: 'Wrong secret phrase' });
-  return out_({ ok: true, stats: stats_(), goal: goal_() });
+  return out_({ ok: true, stats: stats_(), goal: goal_(), session: session_() });
 }
 
 function doPost(e) {
@@ -45,9 +47,10 @@ function doPost(e) {
     });
     if (rows.length) sh.getRange(sh.getLastRow() + 1, 1, rows.length, HEAD.length).setValues(rows);
     if (body.goal && Number(body.goal.at) > Number((goal_() || {}).at || 0)) saveGoal_(body.goal);
+    if (body.session && body.session.sid && Number(body.session.at) > Number((sessionMeta_() || {}).at || 0)) saveSession_(body.session);
     const stats = stats_();
     summary_(stats);
-    return out_({ ok: true, stats: stats, goal: goal_(), added: rows.length });
+    return out_({ ok: true, stats: stats, goal: goal_(), session: session_(), added: rows.length });
   } finally {
     lock.releaseLock();
   }
@@ -108,6 +111,40 @@ function saveGoal_(g) {
     ['Modules', Array.isArray(clean.topics) ? clean.topics.join(', ') : clean.topics === 'EVERY' ? 'Every module' : clean.topics === 'ALL' ? 'Modules 1–17' : 'Modules 9–17'],
     ['Banks', clean.banks ? clean.banks.map(function (b) { return b === 'S' ? 'Scenarios' : b === 'D' ? 'Direct' : b; }).join(', ') : 'Scenarios, Direct'],
     ['Last changed', new Date(clean.at)]]);
+}
+
+/* in-progress session: row 1 = labels, row 2 = sid / time / device / device name / cleared, rows 4+ = the session JSON in 40,000-character pieces */
+const SESSION = 'Session';
+const CHUNK = 40000;
+function sessionMeta_() {
+  const sh = SpreadsheetApp.getActive().getSheetByName(SESSION);
+  if (!sh || sh.getLastRow() < 2) return null;
+  const m = sh.getRange(2, 1, 1, 5).getValues()[0];
+  if (!m[0]) return null;
+  return { sid: String(m[0]), at: Number(m[1]) || 0, device: String(m[2] || ''), dname: String(m[3] || ''), cleared: m[4] === true || m[4] === 'TRUE' || m[4] === 'true' };
+}
+function session_() {
+  const meta = sessionMeta_();
+  if (!meta) return null;
+  if (!meta.cleared) {
+    const sh = SpreadsheetApp.getActive().getSheetByName(SESSION);
+    const n = sh.getLastRow() - 3;
+    try { meta.data = n > 0 ? JSON.parse(sh.getRange(4, 1, n, 1).getValues().map(function (r) { return String(r[0]); }).join('')) : null; } catch (err) { meta.data = null; }
+  }
+  return meta;
+}
+function saveSession_(s) {
+  const ss = SpreadsheetApp.getActive();
+  const sh = ss.getSheetByName(SESSION) || ss.insertSheet(SESSION);
+  sh.clearContents();
+  sh.getRange(1, 1, 1, 5).setValues([['Session ID', 'Last changed (ms)', 'Device', 'Device name', 'Ended']]);
+  sh.getRange(2, 1, 1, 5).setValues([[String(s.sid), Number(s.at), String(s.device || ''), String(s.dname || ''), !!s.cleared]]);
+  if (s.cleared || !s.data) return;
+  const json = JSON.stringify(s.data), pieces = [];
+  for (let i = 0; i < json.length; i += CHUNK) pieces.push([json.substr(i, CHUNK)]);
+  const rng = sh.getRange(4, 1, pieces.length, 1);
+  rng.setNumberFormat('@');   // keep every piece as text so digits are never reinterpreted
+  rng.setValues(pieces);
 }
 
 function out_(obj) {
